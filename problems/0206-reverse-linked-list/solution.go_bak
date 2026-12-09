@@ -1,0 +1,31 @@
+package reverselist
+
+// ListNode 是单链表节点（LeetCode 标准定义）
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+// ReverseList 反转单链表，返回反转后的新头节点
+//
+// 迭代法三指针：prev 指向已反转部分的头，cur 是当前待处理节点。
+// 每轮固定四步，顺序不能乱：
+//  1. next := cur.Next  先保存后面，否则改了指针就找不到了
+//  2. cur.Next = prev   掉头，指向前一个
+//  3. prev = cur        prev 前进
+//  4. cur = next        cur 前进
+//
+// 循环结束时 cur == nil，新的头节点是 prev（不是 cur）。
+func ReverseList(head *ListNode) *ListNode {
+	var prev *ListNode
+	cur := head
+
+	for cur != nil {
+		next := cur.Next
+		cur.Next = prev
+		prev = cur
+		cur = next
+	}
+
+	return prev
+}

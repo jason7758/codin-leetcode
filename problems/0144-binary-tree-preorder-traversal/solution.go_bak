@@ -1,0 +1,57 @@
+package preorder
+
+// TreeNode 是二叉树节点
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
+// PreorderTraversal 返回二叉树的前序遍历结果（递归版）。
+//
+// 顺序：根 → 左子树 → 右子树。
+// 时间复杂度 O(n)，空间复杂度 O(h)，h 为树高（递归栈）。
+func PreorderTraversal(root *TreeNode) []int {
+	res := []int{}
+
+	var dfs func(*TreeNode)
+	dfs = func(node *TreeNode) {
+		if node == nil {
+			return
+		}
+		res = append(res, node.Val) // 先访问根
+		dfs(node.Left)              // 再左
+		dfs(node.Right)             // 最后右
+	}
+	dfs(root)
+
+	return res
+}
+
+// PreorderTraversalIterative 返回二叉树的前序遍历结果（迭代版，显式栈）。
+//
+// 入栈时先压右孩子、再压左孩子，这样左孩子会先出栈，
+// 从而保证「根 → 左 → 右」的顺序。
+// 时间复杂度 O(n)，空间复杂度 O(h)。
+func PreorderTraversalIterative(root *TreeNode) []int {
+	res := []int{}
+	if root == nil {
+		return res
+	}
+
+	stack := []*TreeNode{root}
+	for len(stack) > 0 {
+		node := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		res = append(res, node.Val)
+
+		if node.Right != nil {
+			stack = append(stack, node.Right)
+		}
+		if node.Left != nil {
+			stack = append(stack, node.Left)
+		}
+	}
+
+	return res
+}

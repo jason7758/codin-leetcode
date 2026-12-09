@@ -1,0 +1,34 @@
+package longest_substring_without_repeating_characters
+
+func LengthOfLongestSubstring(s string) int {
+	// 转成 rune 切片，避免多字节字符按 byte 处理时被拆开。
+	runes := []rune(s)
+	// 记录每个字符最后一次出现的位置。
+	lastSeen := make(map[rune]int, len(runes))
+	// left 表示当前窗口左边界。
+	left := 0
+	// best 记录目前找到的最长无重复子串长度。
+	best := 0
+
+	// right 是当前窗口右边界，ch 是当前位置的字符。
+	for right, ch := range runes {
+		// 如果字符之前出现过，并且上次出现位置仍在当前窗口内，
+		// 就把左边界直接跳到上次出现位置的下一位。
+		if idx, ok := lastSeen[ch]; ok && idx >= left {
+			left = idx + 1
+		}
+
+		// 更新当前字符最近一次出现的位置。
+		lastSeen[ch] = right
+
+		// 当前位置窗口长度 = 右边界 - 左边界 + 1。
+		windowLen := right - left + 1
+		// 用当前窗口长度更新最优答案。
+		if windowLen > best {
+			best = windowLen
+		}
+	}
+
+	// 返回最长无重复子串的长度。
+	return best
+}

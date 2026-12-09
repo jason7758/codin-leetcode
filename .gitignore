@@ -1,0 +1,15 @@
+# Go build cache
+/go-cache/
+/.go-cache/
+/.go-tmp/
+
+# Go workspace
+go.work
+
+# Executable
+*.exe
+*.test
+*.out
+
+# OS
+.DS_Store

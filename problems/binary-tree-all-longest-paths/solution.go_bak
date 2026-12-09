@@ -1,0 +1,61 @@
+package longestpaths
+
+// TreeNode 是二叉树节点
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
+// AllLongestPaths 返回二叉树中所有「根到叶子」的最长路径
+//
+// 有多条长度相同的最长路径时全部返回，顺序按先序遍历（左子树在前）。
+//
+// 思路：两次 DFS
+//  1. 后序遍历求出每个节点为根的子树高度（叶子高度为 1）
+//  2. 从根出发，每次只走向「高度等于最大子高度」的孩子
+//  3. 走到叶子时，把当前路径加入结果
+func AllLongestPaths(root *TreeNode) [][]int {
+	if root == nil {
+		return [][]int{}
+	}
+
+	// 第一遍：后序遍历求每个节点为根子树的高度（叶子为 1）
+	height := make(map[*TreeNode]int)
+	var calcHeight func(*TreeNode) int
+	calcHeight = func(node *TreeNode) int {
+		if node == nil {
+			return 0
+		}
+		h := 1 + max(calcHeight(node.Left), calcHeight(node.Right))
+		height[node] = h
+		return h
+	}
+	calcHeight(root)
+
+	// 第二遍：从根出发，只走向高度更大的孩子，等高则两边都走
+	res := [][]int{}
+	path := []int{}
+	var dfs func(*TreeNode)
+	dfs = func(node *TreeNode) {
+		path = append(path, node.Val)
+
+		if node.Left == nil && node.Right == nil {
+			// 叶子节点：记录一条完整路径（拷贝一份，避免回溯改写）
+			res = append(res, append([]int(nil), path...))
+		} else {
+			lh, rh := height[node.Left], height[node.Right]
+			if lh >= rh {
+				dfs(node.Left)
+			}
+			if rh >= lh {
+				dfs(node.Right)
+			}
+		}
+
+		path = path[:len(path)-1] // 回溯
+	}
+	dfs(root)
+
+	return res
+}

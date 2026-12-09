@@ -1,0 +1,55 @@
+package three_sum // 声明包名
+
+import "sort" // 导入排序标准库
+
+// ThreeSum 三数之和：在数组中找出所有不重复的三元组，使它们的和为 0
+func ThreeSum(nums []int) [][]int {
+	sort.Ints(nums) // 先排序，是双指针的前提
+
+	result := make([][]int, 0) // 存放所有符合条件的三元组
+
+	// 枚举第一个数 nums[i]，后面留至少两个位置给 left 和 right
+	for i := 0; i < len(nums)-2; i++ {
+		// 去重：如果当前数和前一个相同，跳过，避免产生重复三元组
+		if i > 0 && nums[i] == nums[i-1] {
+			continue // 跳过本轮循环
+		}
+
+		// 剪枝：如果第一个数已经大于 0，三数之和不可能等于 0，直接结束
+		if nums[i] > 0 {
+			break // 跳出外层循环
+		}
+
+		// 双指针：left 指向 i 的下一个，right 指向末尾
+		left, right := i+1, len(nums)-1
+		// 当 left 和 right 还没相遇时，继续寻找
+		for left < right {
+			// 计算三个数的和
+			sum := nums[i] + nums[left] + nums[right]
+
+			// 根据 sum 与 0 的大小关系，移动指针
+			switch {
+			case sum < 0: // 和太小，需要更大的数
+				left++ // 左指针右移，增大 sum
+			case sum > 0: // 和太大，需要更小的数
+				right-- // 右指针左移，减小 sum
+			default: // sum == 0，找到一组解
+				// 把当前三元组加入结果
+				result = append(result, []int{nums[i], nums[left], nums[right]})
+
+				// 记录当前左右指针的值，用于去重
+				leftVal, rightVal := nums[left], nums[right]
+				// 跳过左边所有与 leftVal 相同的重复值
+				for left < right && nums[left] == leftVal {
+					left++ // 遇到重复就继续右移
+				}
+				// 跳过右边所有与 rightVal 相同的重复值
+				for left < right && nums[right] == rightVal {
+					right-- // 遇到重复就继续左移
+				}
+			}
+		}
+	}
+
+	return result // 返回所有找到的三元组
+}

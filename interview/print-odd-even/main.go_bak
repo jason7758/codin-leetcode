@@ -1,0 +1,29 @@
+package main
+
+import "fmt"
+
+func main() {
+	ch := make(chan struct{}) // 无缓冲 channel 做令牌，保证收发必须同步配对
+	done := make(chan struct{})
+
+	// 奇数 goroutine：先发后收（主动发起）
+	go func() {
+		for i := 1; i < 100; i += 2 {
+			fmt.Printf("奇数： i:%d\n", i)
+			ch <- struct{}{} // 通知偶数：我打完了，该你了
+			<-ch             // 等偶数打完
+		}
+		close(done) // 告诉 main 全部结束了
+	}()
+
+	// 偶数 goroutine：先收后发（被动等待）
+	go func() {
+		for i := 2; i <= 100; i += 2 {
+			<-ch // 等奇数通知
+			fmt.Printf("偶数： i:%d\n", i)
+			ch <- struct{}{} // 通知奇数：我打完了，该你了
+		}
+	}()
+
+	<-done // main 等奇数 goroutine 发完 done 信号
+}

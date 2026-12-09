@@ -1,0 +1,66 @@
+package maxdepth
+
+// TreeNode 是二叉树节点
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
+func MaxDepth(root *TreeNode) int {
+	best := 0
+
+	var dfs func(node *TreeNode, depth int)
+	dfs = func(node *TreeNode, depth int) {
+		if node == nil {
+			return
+		}
+
+		depth++ // 进入一个节点，深度 +1
+		if depth > best {
+			best = depth
+		}
+
+		dfs(node.Left, depth)
+		dfs(node.Right, depth)
+	}
+
+	dfs(root, 0)
+	return best
+}
+
+//## 递归写法
+// ## 第二步：用“递归三问”写出来
+// 写任何树递归，先回答三个问题：
+// 1. 这个函数是干什么的？`MaxDepth(x)` 返回“以 x 为根的树”的深度。
+// 2. 什么时候直接返回？`x == nil` 时返回 0。
+// 3. 大问题怎么用小问题拼出来？ 整棵树的深度 = 更深的那个孩子 + 自己这 1 层。
+//func MaxDepth(root *TreeNode) int {
+// 	if root == nil {
+// 		return 0 // 空树深度为 0
+// 	}
+
+// 	leftDepth := MaxDepth(root.Left)   // 左子树有多深
+// 	rightDepth := MaxDepth(root.Right) // 右子树有多深
+
+// 	// 整棵树 = 更深的一侧 + 当前节点自己
+// 	if leftDepth > rightDepth {
+// 		return leftDepth + 1
+// 	}
+// 	return rightDepth + 1
+// }
+
+// MaxDepth 返回二叉树的最大深度。
+//
+// 深度按「节点数」计算：空树为 0，只有根节点为 1。
+// 后序遍历递归：左右子树深度的较大值再加 1。
+// 时间复杂度 O(n)，空间复杂度 O(h)，h 为树高（最坏退化为链时 O(n)）。
+// func MaxDepth(root *TreeNode) int {
+// 	if root == nil {
+// 		return 0
+// 	}
+// 	return 1 + max(MaxDepth(root.Left), MaxDepth(root.Right))
+// }
+
+//## 另一种更直观的写法：边走边数
+//如果“分治”还是不直观，可以换成“ 往下走，每走一层深度加 1，记录见过的最大值 ”：
