@@ -52,16 +52,45 @@
 
 ### 决策树（以 `candidates = [2,3,6,7]`, `target = 7` 为例，已排序）
 
+```mermaid
+graph TD
+    R["已选 [] 剩 7"] --> A["已选 [2] 剩 5"]
+    R --> B["已选 [3] 剩 4"]
+    R --> C["已选 [6] 剩 1 ［✗ 剪枝］"]
+    R --> D["已选 [7] 剩 0 ✓"]
+
+    A --> A1["已选 [2,2] 剩 3"]
+    A --> A2["已选 [2,3] 剩 2 ［✗ 剪枝］"]
+    A --> A3["已选 [2] 6 > 5 ［✗ 剪枝］"]
+
+    A1 --> A11["已选 [2,2,2] 剩 1 ［✗ 剪枝］"]
+    A1 --> A12["已选 [2,2,3] 剩 0 ✓"]
+    A1 --> A13["已选 [2,2] 6 > 3 ［✗ 剪枝］"]
+
+    B --> B1["已选 [3,3] 剩 1 ［✗ 剪枝］"]
+    B --> B2["已选 [3] 6 > 4 ［✗ 剪枝］"]
+
+    classDef normal fill:#eef4ff,stroke:#4a6fa5,color:#1f3a5f
+    classDef ok fill:#e7f6ec,stroke:#2e7d32,color:#1b5e20
+    classDef cut fill:#f5f5f5,stroke:#b0b7c3,color:#8a94a6
+
+    class R,A,A1,B normal
+    class D,A12 ok
+    class C,A2,A3,A11,A13,B1,B2 cut
 ```
-                            remain=7
-              /        /         \         \
-选2         选3        选6         选7
-remain=5   remain=4   remain=1    remain=0 ✅ 收集 [7]
-  / | \      / | \      | (6>1 break)
- 2  3  6,7  2  3  6,7
-...        ...
-选2,2,3 → remain=0 ✅ 收集 [2,2,3]
-```
+
+读法：
+
+- 每个节点都标出**当前已选路径**和**剩余值**，例如 `已选 [2,2] 剩 3` 表示已选 `[2,2]`、还差 3；
+- `［✗ 剪枝］` 表示不可行：`candidates[i] > remain` 时直接 `break`，不会是解；`6 > 5 ［✗ 剪枝］` 表示剩余 5 时候选 6 已超出；
+- 绿色 `✓`：`remain == 0`，此时 `已选` 就是一组解。
+
+> 渲染说明：GitHub 原生支持 Mermaid；VS Code / Trae 预览需安装 “Markdown Preview Mermaid Support” 之类的扩展，否则会显示成代码块。
+
+从图上能直接看出两个结论：
+
+- 只有 `[2,2,3]`、`[7]` 两条路径走到 `remain=0`；
+- 左子树之外的分支大多在「剩余值不够」时立刻被剪掉，这正是排序 + `break` 的收益。
 
 ### 三个关键设计
 
