@@ -28,9 +28,9 @@ func FindKthLargestHeap(nums []int, k int) int {
 
 	heap.Init(h)
 	for _, v := range nums {
-		h.Push(v)
+		heap.Push(h, v)
 		if h.Len() > k {
-			h.Pop()
+			heap.Pop(h)
 		}
 	}
 
